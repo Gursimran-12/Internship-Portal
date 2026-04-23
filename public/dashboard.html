@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NetSquare — Admin Dashboard</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" type="image/png" href="logo-icon.png" />
+    <style>
+        body {
+            padding-bottom: 40px;
+        }
+
+        /* ── Login Screen ───────────────────────────────────────── */
+        #login-screen {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(ellipse at center, #0f1f3a 0%, #070d1a 100%);
+        }
+
+        .login-card {
+            background: var(--clr-surface);
+            border: 1px solid var(--clr-border);
+            border-radius: var(--radius-lg);
+            padding: 48px 52px;
+            text-align: center;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: var(--shadow-card), var(--shadow-glow);
+        }
+
+        .login-card .logo-block {
+            justify-content: center;
+            margin-bottom: 28px;
+        }
+
+        .login-card h2 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 6px;
+        }
+
+        .login-card p {
+            font-size: 0.82rem;
+            color: var(--clr-muted);
+            margin-bottom: 28px;
+        }
+
+        .login-card .form-group {
+            text-align: left;
+        }
+
+        .login-card .form-group label {
+            text-transform: uppercase;
+            font-size: 0.75rem;
+        }
+
+        .input-icon-wrap {
+            position: relative;
+        }
+
+        .input-icon-wrap input {
+            padding-right: 42px;
+        }
+
+        .input-icon-wrap .eye-btn {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--clr-muted);
+            font-size: 1rem;
+            padding: 4px;
+            transition: var(--transition);
+        }
+
+        .input-icon-wrap .eye-btn:hover {
+            color: var(--clr-primary);
+        }
+
+        .login-error {
+            color: var(--clr-danger);
+            font-size: 0.82rem;
+            min-height: 20px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            text-align: left;
+        }
+
+        .login-card .btn {
+            width: 100%;
+            margin-top: 4px;
+            padding: 13px;
+            font-size: 0.95rem;
+        }
+
+        /* ── Dashboard Page ─────────────────────────────────────────── */
+        #dashboard-page {
+            display: none;
+            padding: 0 0 40px;
+        }
+
+        .dash-header {
+            background: rgba(17, 24, 39, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--clr-border);
+            padding: 16px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .dash-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .dash-body {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 28px 24px;
+        }
+
+        /* ── Stats Row ──────────────────────────────────────────────── */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        @media (max-width: 768px) {
+            .stats-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .stat-card {
+            background: var(--clr-surface);
+            border: 1px solid var(--clr-border);
+            border-radius: var(--radius-md);
+            padding: 20px 22px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--clr-primary), var(--clr-accent));
+        }
+
+        .stat-icon {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #fff;
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 0.78rem;
+            color: var(--clr-muted);
+            margin-top: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        /* ── Toolbar ────────────────────────────────────────────────── */
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: var(--clr-surface);
+            border: 1.5px solid var(--clr-border);
+            border-radius: var(--radius-sm);
+            padding: 0 14px;
+            flex: 1;
+            max-width: 360px;
+            transition: var(--transition);
+        }
+
+        .search-box:focus-within {
+            border-color: var(--clr-primary);
+        }
+
+        .search-box span {
+            font-size: 1rem;
+            margin-right: 8px;
+            color: var(--clr-muted);
+        }
+
+        .search-box input {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--clr-text);
+            font-family: var(--font);
+            font-size: 0.9rem;
+            padding: 10px 0;
+            width: 100%;
+        }
+
+        /* ── Table ──────────────────────────────────────────────────── */
+        .table-wrap {
+            background: var(--clr-surface);
+            border: 1px solid var(--clr-border);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: var(--clr-surface2);
+        }
+
+        thead th {
+            padding: 13px 16px;
+            text-align: left;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--clr-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            white-space: nowrap;
+        }
+
+        tbody tr {
+            border-top: 1px solid var(--clr-border);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        tbody tr:hover {
+            background: rgba(6, 182, 212, 0.04);
+        }
+
+        tbody td {
+            padding: 13px 16px;
+            font-size: 0.88rem;
+            vertical-align: middle;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 99px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+        }
+
+        .badge-primary {
+            background: rgba(6, 182, 212, 0.15);
+            color: var(--clr-primary);
+            border: 1px solid rgba(6, 182, 212, 0.25);
+        }
+
+        .badge-purple {
+            background: rgba(124, 58, 237, 0.15);
+            color: #a78bfa;
+            border: 1px solid rgba(124, 58, 237, 0.25);
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--clr-muted);
+            font-size: 0.95rem;
+        }
+
+        /* ── Detail Modal ───────────────────────────────────────────── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            align-items: flex-start;
+            justify-content: center;
+            padding: 40px 20px;
+            overflow-y: auto;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--clr-surface);
+            border: 1px solid var(--clr-border);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 700px;
+            box-shadow: var(--shadow-card);
+            animation: fadeSlideIn 0.3s ease;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 22px 28px;
+            border-bottom: 1px solid var(--clr-border);
+        }
+
+        .modal-header h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            background: var(--clr-surface2);
+            border: 1px solid var(--clr-border);
+            border-radius: var(--radius-sm);
+            color: var(--clr-muted);
+            cursor: pointer;
+            font-size: 1.1rem;
+            display: grid;
+            place-items: center;
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            border-color: var(--clr-danger);
+            color: var(--clr-danger);
+        }
+
+        .modal-body {
+            padding: 28px;
+        }
+
+        .detail-section {
+            margin-bottom: 24px;
+        }
+
+        .detail-section h4 {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--clr-primary);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--clr-border);
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .detail-item label {
+            font-size: 0.72rem;
+            color: var(--clr-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .detail-item span {
+            font-size: 0.9rem;
+            color: var(--clr-text);
+            font-weight: 500;
+        }
+
+        .detail-item.full {
+            grid-column: span 2;
+        }
+
+        .modal-footer {
+            padding: 18px 28px;
+            border-top: 1px solid var(--clr-border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ══ LOGIN SCREEN ══════════════════════════════════════════ -->
+    <div id="login-screen">
+        <div class="login-card">
+            <div style="text-align:center;margin-bottom:24px">
+                <img src="logo-stacked.png" alt="NetSquare Softwares"
+                    style="height:140px;width:auto;object-fit:contain" />
+            </div>
+            <h2>🔐 Admin Login</h2>
+            <p>Enter your credentials to access the dashboard.</p>
+
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" id="login-username" placeholder="Enter username" autocomplete="username" />
+            </div>
+            <div class="form-group" style="margin-top:14px;margin-bottom:6px">
+                <label>Password</label>
+                <div class="input-icon-wrap">
+                    <input type="password" id="login-password" placeholder="Enter password"
+                        autocomplete="current-password" onkeydown="if(event.key==='Enter') doLogin()" />
+                    <button class="eye-btn" type="button" onclick="togglePwd()" title="Show/Hide password">👁</button>
+                </div>
+            </div>
+
+            <div class="login-error" id="login-error"></div>
+
+            <button class="btn btn-primary" onclick="doLogin()">🔓 Sign In to Dashboard</button>
+        </div>
+    </div>
+
+    <!-- ══ DASHBOARD PAGE ════════════════════════════════════════════ -->
+    <div id="dashboard-page">
+
+        <div class="dash-header">
+            <div class="logo-block">
+                <img src="logo-horizontal.png" alt="NetSquare Softwares"
+                    style="height:44px;width:auto;object-fit:contain" />
+            </div>
+            <div class="dash-actions">
+                <button class="btn btn-outline" onclick="loadData()">🔄 Refresh</button>
+                <a id="export-btn" class="btn btn-success" href="#" download>⬇ Export CSV</a>
+                <a class="btn btn-outline" href="/" target="_blank">📋 Open Form</a>
+            </div>
+        </div>
+
+        <div class="dash-body">
+
+            <!-- Stats -->
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-value" id="stat-total">—</div>
+                    <div class="stat-label">Total Applications</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🗓</div>
+                    <div class="stat-value" id="stat-today">—</div>
+                    <div class="stat-label">Today's Registrations</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🎓</div>
+                    <div class="stat-value" id="stat-ug">—</div>
+                    <div class="stat-label">UG / Graduate</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">💰</div>
+                    <div class="stat-value" id="stat-scholarship">—</div>
+                    <div class="stat-label">Need Scholarship</div>
+                </div>
+            </div>
+
+            <!-- Toolbar -->
+            <div class="toolbar">
+                <div class="search-box">
+                    <span>🔍</span>
+                    <input type="text" id="search-input" placeholder="Search by name, email, city, App ID…"
+                        oninput="filterTable()" />
+                </div>
+                <span class="text-muted" id="record-count" style="font-size:0.82rem;"></span>
+            </div>
+
+            <!-- Table -->
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>App ID</th>
+                            <th>Name</th>
+                            <th>Phone</th>
+                            <th>City</th>
+                            <th>Qualification</th>
+                            <th>Submitted</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="applicant-table-body">
+                        <tr>
+                            <td colspan="8" class="no-data">⏳ Loading data…</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ══ DETAIL MODAL ══════════════════════════════════════════════ -->
+    <div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+        <div class="modal" id="modal">
+            <div class="modal-header">
+                <h3 id="modal-title">Application Detail</h3>
+                <button class="modal-close" onclick="closeModal()">✕</button>
+            </div>
+            <div class="modal-body" id="modal-body"></div>
+            <div class="modal-footer">
+                <button class="btn btn-danger" id="modal-delete-btn">🗑 Delete Record</button>
+                <button class="btn btn-outline" onclick="closeModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ══ AUTH TOKEN (stored in sessionStorage) ════════════════════
+        let authToken = sessionStorage.getItem('ns_token') || null;
+
+        // ══ LOGIN ════════════════════════════════════════════════════
+        async function doLogin() {
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value;
+            const errEl = document.getElementById('login-error');
+            const btn = document.querySelector('.login-card .btn-primary');
+
+            if (!username || !password) {
+                errEl.textContent = '⚠️ Please enter both username and password.';
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = '⏳ Signing in…';
+
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const json = await res.json();
+
+                if (json.success && json.token) {
+                    authToken = json.token;
+                    sessionStorage.setItem('ns_token', authToken);
+                    document.getElementById('login-screen').style.display = 'none';
+                    document.getElementById('dashboard-page').style.display = 'block';
+                    loadData();
+                } else {
+                    errEl.textContent = '❌ Incorrect username or password.';
+                    document.getElementById('login-password').value = '';
+                    document.getElementById('login-password').focus();
+                    const card = document.querySelector('.login-card');
+                    card.style.animation = 'none'; card.offsetHeight;
+                    card.style.animation = 'shake 0.4s ease';
+                }
+            } catch (e) {
+                errEl.textContent = '⚠️ Cannot reach server. Is it running?';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🔓 Sign In to Dashboard';
+            }
+        }
+
+        function togglePwd() {
+            const inp = document.getElementById('login-password');
+            inp.type = inp.type === 'password' ? 'text' : 'password';
+        }
+
+        document.head.insertAdjacentHTML('beforeend', `<style>
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+</style>`);
+
+        // ══ HELPER: authenticated fetch ══════════════════════════════
+        async function authFetch(url, options = {}) {
+            options.headers = { ...(options.headers || {}), 'x-auth-token': authToken };
+            const res = await fetch(url, options);
+            if (res.status === 401) {
+                sessionStorage.removeItem('ns_token');
+                authToken = null;
+                alert('Session expired. Please log in again.');
+                location.reload();
+            }
+            return res;
+        }
+
+        // ══ DATA LOADING ═════════════════════════════════════════════
+        let allData = [];
+
+        async function loadData() {
+            try {
+                const res = await authFetch('/api/applicants');
+                const json = await res.json();
+                allData = json.data || [];
+                renderStats();
+                renderTable(allData);
+                // Update export link with token
+                const exportBtn = document.getElementById('export-btn');
+                if (exportBtn) exportBtn.href = `/api/export?token=${authToken}`;
+            } catch (e) {
+                document.getElementById('applicant-table-body').innerHTML =
+                    `<tr><td colspan="8" class="no-data">⚠ Could not connect to server.</td></tr>`;
+            }
+        }
+
+        function renderStats() {
+            document.getElementById('stat-total').textContent = allData.length;
+            const today = new Date().toISOString().slice(0, 10);
+            const todayCount = allData.filter(r => r.submitted_at?.startsWith(today)).length;
+            document.getElementById('stat-today').textContent = todayCount;
+            const ugCount = allData.filter(r =>
+                ['B.E. / B.Tech', 'BCA', 'B.Sc', 'B.Com', 'B.A.', 'Diploma'].includes(r.highest_qualification)
+            ).length;
+            document.getElementById('stat-ug').textContent = ugCount;
+            const schCount = allData.filter(r => r.needs_scholarship === 'Yes').length;
+            document.getElementById('stat-scholarship').textContent = schCount;
+        }
+
+        function renderTable(data) {
+            const tbody = document.getElementById('applicant-table-body');
+            document.getElementById('record-count').textContent = `${data.length} record(s)`;
+            if (!data.length) {
+                tbody.innerHTML = `<tr><td colspan="8" class="no-data">📭 No applications found.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = data.map((r, i) => `
+    <tr onclick="openModal('${r.id}')">
+      <td style="color:var(--clr-muted);font-size:0.8rem">${i + 1}</td>
+      <td><span class="badge badge-primary">${r.app_id || '—'}</span></td>
+      <td style="font-weight:600;color:#fff">${esc(r.full_name)}</td>
+      <td>${esc(r.phone)}</td>
+      <td>${esc(r.city)}</td>
+      <td><span class="badge badge-purple">${esc(r.highest_qualification)}</span></td>
+      <td style="font-size:0.8rem;color:var(--clr-muted)">${fmtDate(r.submitted_at)}</td>
+      <td onclick="event.stopPropagation()">
+        <button class="btn btn-outline" style="padding:6px 12px;font-size:0.78rem" onclick="openModal('${r.id}')">View</button>
+      </td>
+    </tr>
+  `).join('');
+        }
+
+        function filterTable() {
+            const q = document.getElementById('search-input').value.toLowerCase();
+            const filtered = allData.filter(r =>
+                (r.full_name || '').toLowerCase().includes(q) ||
+                (r.email || '').toLowerCase().includes(q) ||
+                (r.city || '').toLowerCase().includes(q) ||
+                (r.app_id || '').toLowerCase().includes(q) ||
+                (r.phone || '').includes(q)
+            );
+            renderTable(filtered);
+        }
+
+        // ══ DETAIL MODAL ═════════════════════════════════════════════
+        function openModal(id) {
+            const r = allData.find(a => a.id === id);
+            if (!r) return;
+            document.getElementById('modal-title').textContent = `${r.full_name} — ${r.app_id}`;
+            document.getElementById('modal-body').innerHTML = `
+    <div class="detail-section">
+      <h4>👤 Basic Information</h4>
+      <div class="detail-grid">
+        ${df('Full Name', r.full_name)} ${df('Date of Birth', r.dob)}
+        ${df('Gender', r.gender)} ${df('Phone', r.phone)}
+        ${df('Email', r.email || '—')} ${df('City', r.city)}
+        ${df('State', r.state)} ${df('Pincode', r.pincode)}
+        <div class="detail-item full">${df2('Address', r.address)}</div>
+      </div>
+    </div>
+    <div class="detail-section">
+      <h4>🎓 Education</h4>
+      <div class="detail-grid">
+        ${df('Qualification', r.highest_qualification)} ${df('Stream', r.stream)}
+        ${df('College/School', r.college_name)} ${df('Year of Passing', r.year_of_passing)}
+        ${df('Percentage / CGPA', r.percentage)}
+      </div>
+    </div>
+    <div class="detail-section">
+      <h4>👨‍👩‍👧 Family</h4>
+      <div class="detail-grid">
+        ${df("Father's Name", r.father_name)} ${df("Mother's Name", r.mother_name)}
+        ${df('Siblings', r.siblings)} ${df('Guardian Contact', r.guardian_contact)}
+        ${df('Annual Income', r.annual_income)} ${df('Income Source', r.income_source)}
+        ${df('Needs Scholarship', r.needs_scholarship)}
+      </div>
+    </div>
+    <div class="detail-section">
+      <h4>🚀 Goals & Skills</h4>
+      <div class="detail-grid">
+        <div class="detail-item full">${df2('Internship Goal', r.internship_goal)}</div>
+        <div class="detail-item full">${df2('Career Goal', r.career_goal)}</div>
+        ${df('Skills', r.skills || '—')}
+        <div class="detail-item full">${df2('Why NetSquare', r.why_netsquare)}</div>
+      </div>
+    </div>
+    <div class="detail-section">
+      <h4>📊 Demographics</h4>
+      <div class="detail-grid">
+        ${df('How Heard', r.how_heard)} ${df('Category', r.category)}
+        ${df('Differently Abled', r.differently_abled)}
+        ${r.remarks ? `<div class="detail-item full">${df2('Remarks', r.remarks)}</div>` : ''}
+      </div>
+    </div>
+    <div class="detail-section" style="margin-bottom:0">
+      <h4>📋 Submission Info</h4>
+      <div class="detail-grid">
+        ${df('Application ID', r.app_id)} ${df('Submitted At', fmtDate(r.submitted_at, true))}
+      </div>
+    </div>
+    
+    <div class="detail-section" style="margin-top:20px; border:2px solid var(--clr-primary); border-radius:12px; padding:20px;">
+      <h4 style="color:var(--clr-primary); margin-top:0; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:10px;">
+        🏢 Office Use Only / Course Setup
+      </h4>
+      <div class="form-group" style="margin-bottom:15px;">
+        <label>Start Date</label>
+        <input type="date" id="setup-start-date" value="${r.start_date || ''}" style="width:100%; max-width:250px;">
+      </div>
+      <div class="form-group" style="margin-bottom:15px;">
+        <label>Course Duration (Weeks)</label>
+        <input type="number" id="setup-weeks" placeholder="e.g. 6" value="${r.course_weeks || ''}" style="width:100%; max-width:250px;" min="1">
+      </div>
+      <div class="form-group" style="margin-bottom:15px;">
+        <label>Calculated End Date</label>
+        <input type="date" id="setup-end-date" value="${r.end_date || ''}" style="width:100%; max-width:250px; background:rgba(0,0,0,0.3); color:var(--clr-muted);" readonly>
+      </div>
+      <div class="form-group" style="margin-bottom:20px;">
+        <label>Proposed Fees (₹)</label>
+        <input type="number" id="setup-fees" placeholder="e.g. 5000" value="${r.proposed_fees || ''}" style="width:100%; max-width:250px;" min="0">
+      </div>
+      <button class="btn btn-primary" onclick="saveCourseSetup('${r.id}')">💾 Save Setup</button>
+      <span id="setup-msg" style="margin-left:15px; font-size:0.9rem;"></span>
+    </div>
+  `;
+
+            setTimeout(() => {
+                const startInp = document.getElementById('setup-start-date');
+                const weeksInp = document.getElementById('setup-weeks');
+                const endInp = document.getElementById('setup-end-date');
+
+                function calcEndDate() {
+                    const st = startInp.value;
+                    const w = parseInt(weeksInp.value, 10);
+                    if (st && !isNaN(w) && w > 0) {
+                        const d = new Date(st);
+                        d.setDate(d.getDate() + (w * 7));
+                        endInp.value = d.toISOString().split('T')[0];
+                    } else {
+                        if (!r.end_date) endInp.value = '';
+                    }
+                }
+
+                startInp.addEventListener('change', calcEndDate);
+                weeksInp.addEventListener('input', calcEndDate);
+            }, 50);
+
+
+            document.getElementById('modal-delete-btn').onclick = () => deleteRecord(id, r.full_name);
+            document.getElementById('modal-overlay').classList.add('open');
+        }
+
+        function closeModal(e) {
+            if (!e || e.target === document.getElementById('modal-overlay')) {
+                document.getElementById('modal-overlay').classList.remove('open');
+            }
+        }
+
+        async function deleteRecord(id, name) {
+            if (!confirm(`Delete application for "${name}"? This cannot be undone.`)) return;
+            try {
+                await authFetch(`/api/applicants/${id}`, { method: 'DELETE' });
+                closeModal();
+                loadData();
+            } catch (e) { alert('Error deleting record.'); }
+        }
+
+        async function saveCourseSetup(id) {
+            const btn = event.target;
+            const msg = document.getElementById('setup-msg');
+            btn.disabled = true;
+            btn.textContent = '⏳ Saving...';
+            msg.textContent = '';
+
+            const payload = {
+                start_date: document.getElementById('setup-start-date').value,
+                course_weeks: document.getElementById('setup-weeks').value,
+                end_date: document.getElementById('setup-end-date').value,
+                proposed_fees: document.getElementById('setup-fees').value
+            };
+
+            try {
+                const res = await authFetch(`/api/applicants/${id}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const json = await res.json();
+                if (json.success) {
+                    msg.innerHTML = '<span style="color:var(--clr-primary)">✅ Saved successfully!</span>';
+                    loadData(); // refresh background table data seamlessly
+                } else {
+                    msg.innerHTML = '<span style="color:#ff6b6b">❌ Failed to save.</span>';
+                }
+            } catch (e) {
+                msg.innerHTML = '<span style="color:#ff6b6b">⚠️ Error connecting to server.</span>';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '💾 Save Setup';
+                setTimeout(() => msg.textContent = '', 3000);
+            }
+        }
+
+        // ══ HELPERS ══════════════════════════════════════════════════
+        function esc(s) { return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+        function df(label, value) {
+            return `<div class="detail-item"><label>${label}</label><span>${esc(String(value ?? '—'))}</span></div>`;
+        }
+        function df2(label, value) {
+            return `<label style="font-size:.72rem;color:var(--clr-muted);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:4px">${label}</label><span style="font-size:.9rem;color:var(--clr-text)">${esc(String(value ?? '—'))}</span>`;
+        }
+        function fmtDate(iso, full = false) {
+            if (!iso) return '—';
+            const d = new Date(iso);
+            if (full) return d.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+            return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+        }
+
+        // ══ AUTO-LOGIN if token exists in sessionStorage ══════════════
+        if (authToken) {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('dashboard-page').style.display = 'block';
+            loadData();
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,16 @@
+# ── Dependencies ────────────────────────────────────────────────
+node_modules/
+
+# ── Environment / Secrets ────────────────────────────────────────
+.env
+.env.local
+.env.*.local
+
+# ── Applicant Data (NEVER push — contains personal info) ─────────
+data.json
+
+# ── OS / Editor ──────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.log
+.vscode/settings.json
